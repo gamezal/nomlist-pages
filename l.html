@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NomList – shopping list</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 460px; text-align: center; padding-top: 48px; }
+  .btn { display: block; margin: 14px auto; padding: 16px 20px; border-radius: 16px; font-size: 20px; font-weight: 600; text-decoration: none; }
+  .open { background: #C8372A; color: #fff; }
+  .store { background: #18261F; color: #fff; }
+  p { font-size: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NomList</h1>
+  <p id="t1">Someone shared a shopping list with you.</p>
+  <a class="btn open" id="open" href="nomlist://">Open in NomList</a>
+  <a class="btn store" id="store" href="https://apps.apple.com/app/id6848204865">Get NomList on the App Store</a>
+  <p id="t2" style="color:#56645C">The list stays in this link only. Nothing is stored on a server.</p>
+</main>
+<script>
+  // Список лежит после «#» и на сервер не отправляется. Передаём его в приложение как есть.
+  var d = (location.hash || '').slice(1).replace(/[^A-Za-z0-9%*~._\-]/g, '');
+  var app = 'nomlist://list?d=' + d;
+  document.getElementById('open').href = app;
+  var T = {
+    ru: ['С вами поделились списком покупок.', 'Открыть в NomList', 'Скачать NomList в App Store', 'Список есть только в этой ссылке, на сервере ничего не хранится.'],
+    de: ['Jemand hat eine Einkaufsliste mit dir geteilt.', 'In NomList öffnen', 'NomList im App Store laden', 'Die Liste steckt nur in diesem Link. Auf keinem Server wird etwas gespeichert.'],
+    fr: ['On a partagé une liste de courses avec vous.', 'Ouvrir dans NomList', 'Télécharger NomList sur l’App Store', 'La liste n’existe que dans ce lien. Rien n’est stocké sur un serveur.'],
+    es: ['Te han compartido una lista de la compra.', 'Abrir en NomList', 'Descargar NomList en la App Store', 'La lista solo está en este enlace. No se guarda nada en ningún servidor.'],
+    pt: ['Partilharam uma lista de compras consigo.', 'Abrir no NomList', 'Obter o NomList na App Store', 'A lista está só nesta ligação. Nada é guardado num servidor.'],
+    it: ['Qualcuno ha condiviso una lista della spesa con te.', 'Apri in NomList', 'Scarica NomList dall’App Store', 'La lista è solo in questo link. Nessun dato viene salvato su un server.'],
+    pl: ['Ktoś udostępnił Ci listę zakupów.', 'Otwórz w NomList', 'Pobierz NomList z App Store', 'Lista jest tylko w tym linku. Nic nie jest zapisywane na serwerze.'],
+    ro: ['Cineva ți-a trimis o listă de cumpărături.', 'Deschide în NomList', 'Descarcă NomList din App Store', 'Lista există doar în acest link. Nimic nu e salvat pe un server.']
+  };
+  var l = (navigator.language || 'en').slice(0, 2).toLowerCase(), s = T[l];
+  var $ = function (id) { return document.getElementById(id); };
+  if (s) { document.documentElement.lang = l; $('t1').textContent = s[0]; $('open').textContent = s[1]; $('store').textContent = s[2]; $('t2').textContent = s[3]; }
+  // если NomList установлен, он откроется сразу
+  if (d) setTimeout(function () { location.href = app; }, 150);
+</script>
+</body>
+</html>
