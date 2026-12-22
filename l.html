@@ -38,7 +38,8 @@
     ro: ['Cineva ți-a trimis o listă de cumpărături.', 'Deschide în NomList', 'Descarcă NomList din App Store', 'Lista există doar în acest link. Nimic nu e salvat pe un server.']
   };
   var l = (navigator.language || 'en').slice(0, 2).toLowerCase(), s = T[l];
-  if (s) { document.documentElement.lang = l; t1.textContent = s[0]; open.textContent = s[1]; store.textContent = s[2]; t2.textContent = s[3]; }
+  var $ = function (id) { return document.getElementById(id); };
+  if (s) { document.documentElement.lang = l; $('t1').textContent = s[0]; $('open').textContent = s[1]; $('store').textContent = s[2]; $('t2').textContent = s[3]; }
   // если NomList установлен, он откроется сразу
   if (d) setTimeout(function () { location.href = app; }, 150);
 </script>
