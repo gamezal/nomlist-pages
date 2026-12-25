@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NomList – shared list</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 460px; text-align: center; padding-top: 48px; }
+  .btn { display: block; margin: 14px auto; padding: 16px 20px; border-radius: 16px; font-size: 20px; font-weight: 600; text-decoration: none; }
+  .open { background: #C8372A; color: #fff; }
+  .store { background: #18261F; color: #fff; }
+  p { font-size: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NomList</h1>
+  <p id="t0">You are invited to a shared shopping list in NomList.</p>
+  <a class="btn open" id="open" href="nomlist://">Open in NomList</a>
+  <p id="t3">No NomList yet? Install it, then open this invitation again.</p>
+  <a class="btn store" id="store" href="https://apps.apple.com/app/id6848204865">Get NomList on the App Store</a>
+  <p id="t4" style="color:#56645C">The list is encrypted on the phones. This page and our server cannot read it.</p>
+</main>
+<script>
+  // Приглашение лежит после «#»: браузер эту часть адреса на сервер не отправляет. Передаём его в приложение.
+  var k = (location.hash || '').slice(1), ok = /^[A-Za-z0-9_-]{22}$/.test(k), app = 'nomlist://join?k=' + k;
+  var $ = function (id) { return document.getElementById(id); };
+  if (ok) $('open').href = app;
+  if (/Android/i.test(navigator.userAgent)) $('store').style.display = 'none'; // включить ссылку на Google Play, когда NomList выйдет там для всех
+  var T = {"ru": ["Вас зовут в общий список покупок в NomList.", "Открыть в NomList", "Скачать NomList в App Store", "Ещё нет NomList? Установите его и откройте это приглашение снова.", "Список шифруется на телефонах. Ни эта страница, ни наш сервер прочитать его не могут."], "de": ["Du bist zu einer gemeinsamen Einkaufsliste in NomList eingeladen.", "In NomList öffnen", "NomList im App Store laden", "Noch kein NomList? Installiere es und öffne diese Einladung noch einmal.", "Die Liste wird auf den Handys verschlüsselt. Weder diese Seite noch unser Server kann sie lesen."], "fr": ["Vous êtes invité à une liste de courses partagée dans NomList.", "Ouvrir dans NomList", "Télécharger NomList sur l’App Store", "Pas encore NomList ? Installez-le, puis rouvrez cette invitation.", "La liste est chiffrée sur les téléphones. Ni cette page ni notre serveur ne peuvent la lire."], "es": ["Te invitan a una lista de la compra compartida en NomList.", "Abrir en NomList", "Descargar NomList en la App Store", "¿Aún no tienes NomList? Instálalo y vuelve a abrir esta invitación.", "La lista se cifra en los teléfonos. Ni esta página ni nuestro servidor pueden leerla."], "pt": ["Recebeu um convite para uma lista de compras partilhada no NomList.", "Abrir no NomList", "Obter o NomList na App Store", "Ainda não tem o NomList? Instale-o e volte a abrir este convite.", "A lista é cifrada nos telemóveis. Nem esta página nem o nosso servidor a conseguem ler."], "it": ["Ti hanno invitato a una lista della spesa condivisa in NomList.", "Apri in NomList", "Scarica NomList dall’App Store", "Non hai ancora NomList? Installalo e riapri questo invito.", "La lista è cifrata sui telefoni. Né questa pagina né il nostro server possono leggerla."], "pl": ["Masz zaproszenie do wspólnej listy zakupów w NomList.", "Otwórz w NomList", "Pobierz NomList z App Store", "Nie masz jeszcze NomList? Zainstaluj aplikację i otwórz to zaproszenie ponownie.", "Lista jest szyfrowana w telefonach. Ani ta strona, ani nasz serwer nie mogą jej przeczytać."], "ro": ["Ești invitat la o listă de cumpărături comună în NomList.", "Deschide în NomList", "Descarcă NomList din App Store", "Nu ai încă NomList? Instalează-l și deschide din nou invitația.", "Lista este criptată pe telefoane. Nici această pagină, nici serverul nostru nu o pot citi."]};
+  var l = (navigator.language || 'en').slice(0, 2).toLowerCase(), s = T[l];
+  if (s) { document.documentElement.lang = l; $('t0').textContent = s[0]; $('open').textContent = s[1]; $('store').textContent = s[2]; $('t3').textContent = s[3]; $('t4').textContent = s[4]; }
+  if (ok) setTimeout(function () { location.href = app; }, 150);
+</script>
+</body>
+</html>
