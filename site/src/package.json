@@ -1,0 +1,13 @@
+{
+ "name": "nomlist-site-scene",
+ "private": true,
+ "scripts": {
+  "scene": "esbuild scene.js --bundle --minify --format=esm --outfile=../hero3d.js"
+ },
+ "dependencies": {
+  "esbuild": "^0.28.2",
+  "three": "^0.188.0",
+  "three-bvh-csg": "^0.0.19",
+  "three-mesh-bvh": "^0.10.1"
+ }
+}
