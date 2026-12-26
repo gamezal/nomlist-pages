@@ -1,12 +1,14 @@
 import { T, LANGS } from './text.js';
-import { RING, RECIPES } from './data/shop.js';
+import { RING, RECIPES, PICS } from './data/shop.js';
 import { parse, info } from './data/parse.js'; // справочник и разбор фраз из самого приложения
 
 const APP = 'https://apps.apple.com/app/id6848204865', SHARE = 'https://gamezal.github.io/nomlist-pages/l.html#';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
-const pic = (id) => { const i = el('img'); i.src = `img/p/${id}.webp`; i.alt = ''; i.width = i.height = 144; i.loading = 'lazy'; return i; };
+// все картинки товаров лежат одним файлом, каждая рисуется на своём маленьком холсте
+const sheet = new Image(); sheet.src = 'img/products.webp'; const sheetOk = sheet.decode();
+const pic = (id) => { const c = el('canvas', 'pic'), n = PICS.indexOf(id); c.width = c.height = 144; c.setAttribute('aria-hidden', 'true'); const d = () => c.getContext('2d').drawImage(sheet, n % 20 * 144, Math.floor(n / 20) * 144, 144, 144, 0, 0, 144, 144); if (sheet.complete && sheet.naturalWidth) d(); else sheetOk.then(d).catch(() => {}); return c; };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('nomlist.site.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('nomlist.site.' + k, JSON.stringify(v)); } catch { /* без памяти тоже работает */ } } };
 
 /* язык: выбранный раньше, иначе русский (на время черновика; перед публикацией заменить на язык браузера) */
@@ -51,7 +53,7 @@ function fly(id, from, done) {
   const m = $('#mini'); let tx, ty;
   if (vis) { const row = $(`#rows li[data-id="${id}"]`)?.getBoundingClientRect(); tx = sh.left + 118; ty = clamp(row ? row.top + 30 : ($('#rows').getBoundingClientRect().bottom + 30), 60, innerHeight - 40); }
   else { m.hidden = false; m.classList.remove('off'); tx = innerWidth - 130; ty = innerHeight - 50; }
-  const im = pic(id); im.className = 'fly'; im.loading = 'eager'; document.body.append(im); const x = r.left + r.width / 2 - 60, y = r.top + r.height / 2 - 60, h = 170 + Math.abs(tx - x) * .16, K = [];
+  const im = pic(id); im.classList.add('fly'); document.body.append(im); const x = r.left + r.width / 2 - 60, y = r.top + r.height / 2 - 60, h = 170 + Math.abs(tx - x) * .16, K = [];
   for (let i = 0; i <= 20; i++) { const p = i / 20, s = 1.25 - .87 * p * p; K.push({ transform: `translate(${x + (tx - 60 - x) * p}px,${y + (ty - 60 - y) * p - Math.sin(Math.PI * p) * h}px) scale(${s}) rotate(${p * 380}deg)` }); }
   im.animate(K, { duration: 680, easing: 'cubic-bezier(.4,.1,.7,1)' }).onfinish = () => { im.remove(); done(); if (!vis) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } };
 }
@@ -103,10 +105,10 @@ function voiceScroll() {
   const r = $('.track').getBoundingClientRect(), p = calm ? 1 : clamp((-r.top + innerHeight * .12) / (r.height - innerHeight) * 1.16), n = p * words.length;
   words.forEach((w, i) => { const on = i < n; w.e.classList.toggle('on', on); if (w.id) { w.em.classList.toggle('hit', on); $(`#heard [data-id="${w.id}"]`)?.classList.toggle('in', on); } }); bars.forEach((b, i) => b.classList.toggle('on', i / bars.length < p));
 }
-$('#voiceAll').onclick = () => flyAll(voiceItems, (i) => $(`#heard [data-id="${i.id}"] img`));
+$('#voiceAll').onclick = () => flyAll(voiceItems, (i) => $(`#heard [data-id="${i.id}"] .pic`));
 $('#try').onsubmit = (e) => { e.preventDefault(); const v = $('#say').value.trim() || t.tryPh; $('#say').value = v; readPhrase(v); };
 function readPhrase(v) {
-  const r = parse(lang, v), box = $('#got'); box.replaceChildren(...r.items.slice(0, 12).map((i) => { const c = card(info(lang, i.id, i.u, i.q), i.id, 'button'); c.type = 'button'; c.onclick = () => fly(i.id, $('img', c), () => add(i.id, i.u, i.q)); return c; }));
+  const r = parse(lang, v), box = $('#got'); box.replaceChildren(...r.items.slice(0, 12).map((i) => { const c = card(info(lang, i.id, i.u, i.q), i.id, 'button'); c.type = 'button'; c.onclick = () => fly(i.id, $('.pic', c), () => add(i.id, i.u, i.q)); return c; }));
   if (!r.items.length) box.append(el('p', 'msg', t.none)); else { if (r.miss.length) box.append(el('p', 'msg', t.miss + r.miss.join(', '))); const b = el('button', 'btn lemon', t.all); b.type = 'button'; b.onclick = () => flyAll(r.items, (i, n) => box.children[n] || b); box.append(b); }
 }
 
@@ -156,7 +158,7 @@ function ingPos() {
   const w = r.width, h = r.height, s = innerWidth <= 800 ? innerWidth * .19 : clamp(innerWidth * .09, 84, 136), rx = Math.min(w / 2 - s * .62, h * .92), ry = h / 2 - s * .72;
   L.forEach((x, i) => { const a = i / L.length * Math.PI * 2 - Math.PI / 2 + (1 - e) * 2.2; x.style.transform = `translate(${Math.cos(a) * rx * e}px,${Math.sin(a) * ry * e}px) rotate(${(1 - e) * 200}deg) scale(${.4 + .6 * e})`; });
 }
-$('#recAll').onclick = () => flyAll(RECIPES[dish].ing, (i) => $(`.ing[data-id="${i.id}"] img`));
+$('#recAll').onclick = () => flyAll(RECIPES[dish].ing, (i) => $(`.ing[data-id="${i.id}"] .pic`));
 
 /* ---------- чек ---------- */
 function drawBill() {
