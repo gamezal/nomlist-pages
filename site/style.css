@@ -185,3 +185,5 @@ footer{display:flex;flex-wrap:wrap;gap:8px 34px;align-items:center;padding:34px 
 }
 @media(max-width:380px){.langs button{min-width:40px}.btn.small{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.track{height:auto}.pin{position:static}}
+/* низкое окно: ноутбук или панель внутри приложения */
+@media(min-width:801px) and (max-height:780px){.intro{top:88px}.tag{font-size:min(3.3vw,5.6vh)}.intro .go{margin-top:18px;gap:14px}.intro .btn{min-height:54px;padding-inline:22px;font-size:17px}.note{display:none}#bite{margin-top:12px;min-height:44px}.hero h1{font-size:min(18.7vw,38svh)}}
