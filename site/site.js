@@ -212,7 +212,7 @@ async function intro() {
   hero.addEventListener('click', (e) => { if (e.target.closest('button,a')) return; if (!S.landed) S.skip(); else if (S.over(e)) S.bite(); });
   hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') hero.style.cursor = S.over(e) ? 'pointer' : ''; });
   if (calm) $('#sound').hidden = true;
-  $('#sound').onclick = async () => { const a = snd('crunch.m4a'); hero.classList.remove('ready'); try { await a.play(); S.play(() => (a.ended ? 9 : a.currentTime)); } catch { S.play(); } };
+  $('#sound').onclick = async () => { const a = snd('crunch.mp3'); hero.classList.remove('ready'); try { await a.play(); S.play(() => (a.ended ? 9 : a.currentTime)); } catch { S.play(); } };
 }
 setSize(mem.get('size') ?? 1); setLang(lang); requestAnimationFrame(frame); intro();
 const qs = document.createElement('script'); qs.src = 'data/qrcode.js'; qs.onload = () => totals(); document.head.append(qs);
