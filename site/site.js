@@ -44,7 +44,7 @@ function totals() {
   const from = shown, t0 = performance.now(); shown = e; clearInterval(totals.tm);
   const put = (v) => { $('#sum').textContent = '≈ ' + eur(v); $('#mini b').textContent = '≈ ' + eur(v); };
   if (calm || from === e) put(e); else totals.tm = setInterval(() => { const p = clamp((performance.now() - t0) / 450); put(from + (e - from) * (1 - (1 - p) ** 3)); if (p === 1) clearInterval(totals.tm); }, 24);
-  drawEnd(e); mini();
+  drawEnd(); mini();
 }
 /* предмет летит по дуге на листок, а если листка не видно, то на закладку внизу */
 function fly(id, from, done) {
@@ -169,9 +169,13 @@ function billScroll() { const f = $('.feed'), r = f.getBoundingClientRect(); $('
 
 /* ---------- конец: листок посетителя переезжает в приложение по QR-коду ---------- */
 const U = { 'уп': 'u', 'г': 'g', 'шт': 'p' };
-function drawEnd(sum) {
+function drawEnd() {
   const left = list.filter((i) => !i.done), url = left.length ? SHARE + left.map((i) => [i.id, U[i.u], i.q].join('*')).join('~') : APP, phone = /iPhone|iPad|Android/i.test(navigator.userAgent);
-  $('#endP').textContent = !left.length ? t.endEmpty : phone ? t.endMob : t.endFull; $('#openList').hidden = !left.length; $('#openList').href = url; $('#endSum').textContent = left.length ? '≈ ' + eur(sum) : 'NomList'; $('#endCnt').textContent = left.length ? t.items(left.length) : t.get;
+  $('#endP').textContent = !left.length ? t.endEmpty : phone ? t.endMob : t.endFull; $('#openList').hidden = !left.length; $('#openList').href = url; 
+  // цены здесь нет нарочно: сумма рядом с QR-кодом читалась как цена приложения
+  const top = left.slice(0, left.length > 6 ? 5 : 6); $('#ticket').classList.toggle('nocode', phone); $('#ticket').hidden = phone && !left.length;
+  $('#endT').textContent = left.length ? t.my : 'NomList'; $('#endCap').textContent = left.length ? t.cap : t.getFree; $('#endMore').textContent = left.length > top.length ? t.more(left.length - top.length) : '';
+  $('#endRows').replaceChildren(...top.map((i) => { const f = info(lang, i.id, i.u, i.q); return el('li', '', pic(i.id), el('span', 'nm', f.n), el('span', 'qt', f.l)); }));
   if (globalThis.qrcode) { const q = qrcode(0, 'L'); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; $('#qr').innerHTML = `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges"><path fill="#18261F" d="${d}"/></svg>`; }
 }
 function mini() { const m = $('#mini'), a = $('#shop').getBoundingClientRect(), z = $('#end').getBoundingClientRect(); m.hidden = !list.length; m.classList.toggle('off', a.top > -innerHeight * .1 || $('#sheet').getBoundingClientRect().bottom > 90 || z.top < innerHeight * .8); }

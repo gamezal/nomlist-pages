@@ -1,0 +1,6 @@
+README.md
+src
+node_modules
+wrangler.jsonc
+.assetsignore
+.wrangler

@@ -1,0 +1,10 @@
+{
+  // Отдельный проект только для сайта. Сервер общего списка (nomlist-sync) сюда не относится.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "nomlist-site",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": ".", "not_found_handling": "none" },
+  "routes": [{ "pattern": "nomlist.app", "custom_domain": true }]
+}
