@@ -1,5 +1,6 @@
 import { T, LANGS, NAMES } from './text.js';
 import { RING, RECIPES, KITCHEN, PICS } from './data/shop.js';
+import { GRAMS, UNITS } from './data/menu.js';
 import { parse, info } from './data/parse.js'; // справочник и разбор фраз из самого приложения
 
 const APP = 'https://apps.apple.com/app/id6848204865', SHARE = 'https://gamezal.github.io/nomlist-pages/l.html#';
@@ -11,8 +12,8 @@ const sheet = new Image(); sheet.src = 'img/products.webp'; const sheetOk = shee
 const pic = (id) => { const c = el('canvas', 'pic'), n = PICS.indexOf(id); c.width = c.height = 144; c.setAttribute('aria-hidden', 'true'); const d = () => c.getContext('2d').drawImage(sheet, n % 20 * 144, Math.floor(n / 20) * 144, 144, 144, 0, 0, 144, 144); if (sheet.complete && sheet.naturalWidth) d(); else sheetOk.then(d).catch(() => {}); return c; };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('nomlist.site.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('nomlist.site.' + k, JSON.stringify(v)); } catch { /* без памяти тоже работает */ } } };
 
-/* true показывает метки «скоро» у новинок следующей версии. 1.4.0 вышла 27.12.2026, поэтому выключено */
-const NEXT = false;
+/* true показывает метку «скоро» у сохранённых меню. Когда версия 1.4.1 выйдет в App Store, поставить false */
+const NEXT = true;
 /* язык: из ссылки (?l=de), выбранный раньше, язык браузера, иначе английский */
 let lang = [new URLSearchParams(location.search).get('l'), mem.get('lang'), ...(navigator.languages || []).map((x) => x.slice(0, 2).toLowerCase())].find((x) => LANGS.includes(x)) || 'en', t = T[lang];
 const eur = (v) => '€' + v.toFixed(2).replace('.', lang === 'en' ? '.' : ','), num = (v) => Math.round(v).toLocaleString(lang).replace(/\s/g, '\u00a0');
@@ -187,10 +188,70 @@ $('#pot').insertAdjacentHTML('afterbegin', '<div>' + [0, 1, 2, 3].map((i) => LID
 // один раз, когда стол виден, средняя крышка вздрагивает и подсказывает, что её можно поднять
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); $$('.cover')[1].classList.add('knock'); } }, { threshold: .5 }).observe($('#covers'));
 
+/* ---------- меню на неделю: граммы на порцию и правила округления взяты из приложения (data/menu.js) ---------- */
+const FREE = [...RECIPES, ...KITCHEN], WEEK = ['oatbowl', 'shakshuka', 'lentilsoup', 'carbonara', 'chickenveg', 'pumpkinpasta', 'schnitzel'];
+const weekOk = (w) => w && Array.isArray(w.d) && w.d.length === 7 && w.d.every((x) => GRAMS[x]) && w.n >= 1 && w.n <= 8;
+let week = mem.get('week'); if (!weekOk(week)) week = { d: WEEK, n: 2, put: null }; let day = 3;
+/* сколько покупать на G граммов: одинаковые продукты разных блюд сначала складываются, потом округляются до упаковок */
+const buy = (id, G) => { const [u, pg, pc] = UNITS[id], up = (v) => Math.ceil(+v.toFixed(6)); return u === 'г' ? Math.max(50, up(G / 50) * 50) : u === 'шт' ? Math.max(1, up(G / pc - .15)) : Math.max(1, up(G / pg)); };
+function weekNeeds(d, n) { const G = {}; for (const r of d) for (const [id, g] of GRAMS[r]) G[id] = (G[id] || 0) + g * n; return Object.entries(G).map(([id, g]) => ({ id, u: UNITS[id][0], q: buy(id, g) })); }
+const amount = (id, G) => (UNITS[id][0] === 'шт' && G >= UNITS[id][2] * .9 ? info(lang, id, 'шт', +(G / UNITS[id][2]).toFixed(1)).l.replace('.', lang === 'en' ? '.' : ',') : info(lang, id, 'г', Math.round(G)).l);
+globalThis.__needs = weekNeeds; // для проверки сверки с приложением
+/* листок следует за меню: меняется только разница, свои строки и удалённое человеком не трогаем */
+function syncWeek() {
+  if (!week.put) return; const want = Object.fromEntries(weekNeeds(week.d, week.n).map((i) => [i.id, i]));
+  for (const id of new Set([...Object.keys(want), ...Object.keys(week.put)])) {
+    const u = UNITS[id][0], was = week.put[id] || 0, q = want[id]?.q || 0, row = list.find((i) => i.id === id && i.u === u);
+    if (row) { row.q += q - was; if (row.q <= 0) list = list.filter((i) => i !== row); } else if (!was && q) list.push({ id, u, q });
+    if (q) week.put[id] = q; else delete week.put[id];
+  }
+  drawList();
+}
+function drawWeek(fresh) {
+  mem.set('week', week); const { d, n } = week, needs = weekNeeds(d, n), sum = needs.reduce((a, i) => a + info(lang, i.id, i.u, i.q).e, 0), rec = (id) => FREE.find((r) => r.id === id), cur = rec(d[day]);
+  $('#wEur').textContent = '≈ ' + eur(sum); $('#wN').textContent = t.ppl(n); $('#less').disabled = n === 1; $('#plus').disabled = n === 8;
+  const wd = (i, w) => new Date(2024, 0, 1 + i).toLocaleDateString(lang, { weekday: w });
+  $('#days').replaceChildren(...d.map((id, i) => {
+    const li = el('li', i === day ? 'on' : ''), b = el('button', 'pick', el('b', '', wd(i, 'short')), pic(rec(id).ing[0].id), el('span', '', rec(id).n[lang])), s = el('button', 'swap'); b.type = s.type = 'button';
+    b.setAttribute('aria-pressed', i === day); b.onclick = () => { day = i; drawWeek(true); $$('.pick')[i].focus({ preventScroll: true }); };
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"/></svg>'; s.title = t.swap; s.setAttribute('aria-label', t.swap + ': ' + wd(i, 'long'));
+    s.onclick = () => { const all = FREE.map((r) => r.id), k = all.indexOf(d[i]); let x; for (let j = 1; j < all.length; j++) { x = all[(k + j) % all.length]; if (!d.includes(x)) break; } week.d = d.map((y, m) => (m === i ? x : y)); day = i; syncWeek(); drawWeek(true); $$('.swap')[i].focus({ preventScroll: true }); say(rec(x).n[lang]); };
+    li.append(b, s); return li;
+  }));
+  $('#wDish').textContent = cur.n[lang] + ', ' + t.ppl(n); $('#wIng').textContent = GRAMS[cur.id].map(([id, g]) => info(lang, id, 'г', g).n + '\u00a0' + amount(id, g * n).replaceAll(' ', '\u00a0')).join(', ');
+  const B = $('#board'), had = $$('.seat', B).length; while ($$('.seat', B).length > n) $$('.seat', B).pop().remove(); while ($$('.seat', B).length < n) B.append(el('div', 'seat'));
+  $$('.seat', B).forEach((s, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; s.replaceChildren(...cur.ing.slice(0, 3).map((x) => pic(x.id))); s.style.left = 50 + Math.cos(a) * 36.5 + '%'; s.style.top = 50 + Math.sin(a) * 36.5 + '%'; if (!calm && (fresh || i >= had)) s.animate([{ scale: i >= had ? 0 : .82 }, { scale: 1.08, offset: .6 }, { scale: 1 }], { duration: 420, delay: fresh ? i * 35 : 0, easing: 'ease-out', fill: 'backwards' }); });
+  $('#weekAll').hidden = !!week.put; $('#weekOn').hidden = !week.put;
+}
+const people = (k) => { week.n = clamp(week.n + k, 1, 8); syncWeek(); drawWeek(); };
+$('#less').onclick = () => people(-1); $('#plus').onclick = () => people(1);
+$('#weekAll').onclick = () => {
+  const L = weekNeeds(week.d, week.n), from = $$('.days .pic'); week.put = {}; $('#weekAll').hidden = true; $('#weekOn').hidden = false;
+  // летят семь картинок, по одной с каждого дня, а на листок ложатся все продукты сразу
+  const all = () => { syncWeek(); drawWeek(); say(t.items(list.length)); }; if (calm) return all();
+  week.d.forEach((r, i) => setTimeout(() => fly(FREE.find((x) => x.id === r).ing[0].id, from[i], () => { if (i === 6) all(); }), i * 110));
+};
+
+/* ---------- где подорожало: пример, цены те же, что в примере внутри приложения ---------- */
+const SLIP = [['coffee', 6.49, 7.99], ['butter', 2.29, 2.79], ['banana', 1.79, 1.98], ['milk', 1.19, 1.19], ['eggs', 2.99, 2.79]];
+function drawSlip() {
+  const row = (a, b, c) => { const p = el('p', c, el('span', '', a)); p.append(el('b', '', b)); return p; };
+  $('#slip').replaceChildren(el('h3', '', t.prEx), ...SLIP.map(([id, , b]) => row(info(lang, id, 'уп', 1).n.toLocaleUpperCase(lang), eur(b))), row('', eur(SLIP.reduce((s, x) => s + x[2], 0)), 'tot'), el('div', 'bars'));
+  $('#ups').replaceChildren(...SLIP.map(([id, a, b]) => {
+    const pc = Math.round((b / a - 1) * 100), li = el('li', pc > 0 ? 'up' : pc < 0 ? 'down' : '', pic(id)), bar = (v, c) => { const e = el('i', c); e.style.setProperty('--w', v / 8); return e; };
+    li.append(el('div', '', el('b', '', info(lang, id, 'уп', 1).n), pc ? el('span', '', `${t.was} ${eur(a)}, ${t.now} ${eur(b)}`) : el('span', '', `${t.same}, ${eur(b)}`), bar(a, 'o'), bar(b, 'n')), el('strong', '', pc ? (pc > 0 ? '+' : '−') + Math.abs(pc) + '%' : '='));
+    return li;
+  })); slipScroll();
+}
+function slipScroll() {
+  const s = $('#slip'), r = s.getBoundingClientRect(), q = calm ? 1 : clamp((innerHeight * .8 - r.top) / Math.min(r.height, innerHeight * .7)); $('#beam').style.transform = `translateY(${q * r.height}px)`; $('#beam').style.opacity = q > 0 && q < 1 ? 1 : 0;
+  const P = $$('p', s); $$('#ups li').forEach((li, i) => { const on = r.top + q * r.height > P[i].getBoundingClientRect().bottom - 4; li.classList.toggle('in', on); P[i].classList.toggle('read', on); });
+}
+
 /* ---------- чек ---------- */
 function drawBill() {
   const row = (a, b, c) => { const p = el('p', c, el('span', '', a)); p.append(el('b', '', b)); return p; };
-  $('#bill').replaceChildren(el('h3', '', 'NomList'), el('h4', '', t.rcFree), ...t.F.map((x, i) => row(x, NEXT && i === 2 ? t.soonS : eur(0))), ...t.N.map((x) => row(x, t.no)), row(t.rcSum, eur(0), 'tot'), el('h4', '', t.rcPro), ...t.P.map((x) => row(x, t.once)), el('p', 'fin', t.rcEnd), el('div', 'bars'));
+  $('#bill').replaceChildren(el('h3', '', 'NomList'), el('h4', '', t.rcFree), ...t.F.map((x) => row(x, eur(0))), ...t.N.map((x) => row(x, t.no)), row(t.rcSum, eur(0), 'tot'), el('h4', '', t.rcPro), ...t.P.map((x, i) => row(x, NEXT && i === 1 ? t.soonS : t.once)), el('p', 'fin', t.rcEnd), el('div', 'bars'));
 }
 function billScroll() { const f = $('.feed'), r = f.getBoundingClientRect(); $('#bill').style.transform = calm ? '' : `translateY(${-(1 - clamp((innerHeight * .86 - r.top) / (r.height * .86))) * 100}%)`; }
 
@@ -213,8 +274,8 @@ function setLang(l) {
   $$('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; }); $$('[data-aria]').forEach((e) => e.setAttribute('aria-label', t[e.dataset.aria])); $$('[data-app]').forEach((e) => { e.href = APP; }); $('#say').placeholder = t.tryPh; $('#say').value = ''; $('#got').replaceChildren();
   $('#lang').replaceChildren(...LANGS.map((x) => { const o = el('option', '', NAMES[x]); o.value = o.lang = x; return o; })); $('#lang').value = l; $$('[data-next]').forEach((e) => { e.hidden = !NEXT; });
   $('#cats').replaceChildren(...Object.keys(RING).map((c) => { const b = el('button', '', t[c]); b.type = 'button'; b.setAttribute('aria-pressed', c === cat); b.onclick = () => { cat = c; $$('#cats button').forEach((x) => x.setAttribute('aria-pressed', x === b)); rot = -50; goal = 0; vel = 0; drawRing(); }; return b; }));
-  $('#qs').replaceChildren(...t.Q.map(([q, a, own]) => { const d = el('details', '', el('summary', '', q), el('p', '', own && !NEXT ? a + ' ' + own : a)); return d; }));
-  drawRing(); drawVoice(); drawFam(); drawLooks(); drawRecipe(); drawKitchen(); drawBill(); drawList();
+  $('#qs').replaceChildren(...t.Q.map(([q, a, own]) => { const d = el('details', '', el('summary', '', q), el('p', '', own ? a + ' ' + own : a)); return d; }));
+  drawRing(); drawVoice(); drawFam(); drawLooks(); drawRecipe(); drawKitchen(); drawWeek(); drawSlip(); drawBill(); drawList();
 }
 
 /* ---------- прокрутка: одна проверка на кадр ---------- */
@@ -223,7 +284,7 @@ new IntersectionObserver((e) => { ringSeen = e[0].isIntersecting; }, { rootMargi
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => famAdd('banana'), 700); } }, { threshold: .6 }).observe($('.adds'));
 encrypt(fam).then((s) => { if (s) $('#cipher').textContent = s.slice(0, 170); });
 function frame(now) {
-  if (dirty) { dirty = false; const y = scrollY; $('#nav').classList.toggle('on', y > innerHeight * .8); if (Math.abs(y - lastY) > 6) { $('#nav').classList.toggle('up', y > lastY && y > innerHeight * .5); lastY = y; } voiceScroll(); ingPos(); billScroll(); mini(); }
+  if (dirty) { dirty = false; const y = scrollY; $('#nav').classList.toggle('on', y > innerHeight * .8); if (Math.abs(y - lastY) > 6) { $('#nav').classList.toggle('up', y > lastY && y > innerHeight * .5); lastY = y; } voiceScroll(); ingPos(); billScroll(); slipScroll(); mini(); }
   if (performance.now() - popT < 800) ingPos(); if (ringSeen) spinRing(now); requestAnimationFrame(frame);
 }
 

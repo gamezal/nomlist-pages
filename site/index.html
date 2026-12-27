@@ -5,7 +5,7 @@
 <title>NomList: the shopping list that knows the total</title>
 <meta name="claude:search" content="Landing page of the NomList shopping list app. Opens with a live 3D intro of a paper sheet, a pen and a carrot you can bite; visitors spin a product carousel, build a real list with prices, try voice parsing, a shared list, six looks and recipes, and take the list to the app with a QR code.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A shopping list with prices and calories. By voice, by picture or shared with the family. No ads, no account.">
+<meta name="description" content="A shopping list with prices and calories. By voice, by picture or shared with the family. Weekly menu and recipes. No ads, no account.">
 <link rel="canonical" href="https://nomlist.app/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://nomlist.app/"><meta property="og:title" content="NomList"><meta property="og:description" content="The shopping list that knows the total before the checkout."><meta property="og:image" content="https://nomlist.app/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#E8EEE6">
@@ -67,7 +67,7 @@
 </section>
 
 <section id="family" class="family">
-  <div class="head"><p class="soon" data-next data-t="soon"></p><h2 data-t="famH"></h2><p class="lead" data-t="famP"></p></div>
+  <div class="head"><h2 data-t="famH"></h2><p class="lead" data-t="famP"></p></div>
   <div class="pair">
     <div class="phone" id="ph0"><h3 data-t="home"></h3><ul></ul><p class="hint" data-t="famAdd"></p><div class="adds"></div></div>
     <div class="wire"><p data-t="wire"></p><code id="cipher"></code><p class="small" data-t="wireP"></p></div>
@@ -93,10 +93,29 @@
   <details class="how"><summary data-t="how"></summary><ol id="steps"></ol></details>
 </section>
 
+<section id="week" class="week">
+  <div class="head"><p class="pro">NomList Pro</p><h2 data-t="weekH"></h2><p class="lead" data-t="weekP"></p></div>
+  <div class="plan">
+    <div class="sit">
+      <div class="board" id="board"><div class="mid2"><b id="wEur"></b><span data-t="weekSum"></span></div></div>
+      <div class="ppl"><button class="round" id="less" data-aria="fewer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><b id="wN" aria-live="polite"></b><button class="round" id="plus" data-aria="more1"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+    </div>
+    <div><ol class="days" id="days"></ol>
+      <div class="need"><h3 id="wDish"></h3><p id="wIng"></p></div>
+      <p class="put"><button class="btn" id="weekAll" data-t="weekB"></button><span id="weekOn" data-t="weekOn" hidden></span></p></div>
+  </div>
+  <div class="keep"><h3 data-t="saveH"></h3><p data-t="saveP"></p><p class="soon" data-next data-t="soon"></p></div>
+</section>
+
 <section id="kitchen" class="kitchen">
   <div class="head"><h2 data-t="kitH"></h2><p class="lead" data-t="kitP"></p></div>
   <ul class="covers" id="covers"></ul>
   <div class="pot" id="pot"><p data-t="kitMore"></p></div>
+</section>
+
+<section id="dear" class="dear">
+  <div class="till"><div class="bill" id="slip"></div><i class="beam" id="beam" aria-hidden="true"></i></div>
+  <div><p class="pro">NomList Pro</p><h2 data-t="prH"></h2><p class="lead" data-t="prP"></p><ul class="ups" id="ups"></ul></div>
 </section>
 
 <section id="price" class="price">
