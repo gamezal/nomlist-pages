@@ -3,19 +3,21 @@ import { RING, RECIPES, KITCHEN, PICS } from './data/shop.js';
 import { GRAMS, UNITS } from './data/menu.js';
 import { parse, info } from './data/parse.js'; // справочник и разбор фраз из самого приложения
 
-const APP = 'https://apps.apple.com/app/id6848204865', SHARE = 'https://gamezal.github.io/nomlist-pages/l.html#';
+/* PT: номер разработчика из ссылки кампании в App Store Connect. Пока пусто, ссылка обычная, без метки */
+const PT = '', APP = 'https://apps.apple.com/app/id6848204865' + (PT && '?pt=' + PT + '&ct=site&mt=8'), SHARE = 'https://gamezal.github.io/nomlist-pages/l.html#';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 // все картинки товаров лежат одним файлом, каждая рисуется на своём маленьком холсте
-const sheet = new Image(); sheet.src = 'img/products.webp'; const sheetOk = sheet.decode();
+const sheet = new Image(); sheet.src = '/img/products.webp'; const sheetOk = sheet.decode();
 const pic = (id) => { const c = el('canvas', 'pic'), n = PICS.indexOf(id); c.width = c.height = 144; c.setAttribute('aria-hidden', 'true'); const d = () => c.getContext('2d').drawImage(sheet, n % 20 * 144, Math.floor(n / 20) * 144, 144, 144, 0, 0, 144, 144); if (sheet.complete && sheet.naturalWidth) d(); else sheetOk.then(d).catch(() => {}); return c; };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('nomlist.site.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('nomlist.site.' + k, JSON.stringify(v)); } catch { /* без памяти тоже работает */ } } };
 
 /* true показывает метку «скоро» у сохранённых меню. 1.4.1 вышла 28.12.2026, метка снята */
 const NEXT = false;
-/* язык: из ссылки (?l=de), выбранный раньше, язык браузера, иначе английский */
-let lang = [new URLSearchParams(location.search).get('l'), mem.get('lang'), ...(navigator.languages || []).map((x) => x.slice(0, 2).toLowerCase())].find((x) => LANGS.includes(x)) || 'en', t = T[lang];
+/* язык: из адреса (/de/), из ссылки (?l=de), выбранный раньше, язык браузера, иначе английский */
+const inPath = () => location.pathname.split('/')[1];
+let lang = [inPath(), new URLSearchParams(location.search).get('l'), mem.get('lang'), ...(navigator.languages || []).map((x) => x.slice(0, 2).toLowerCase())].find((x) => LANGS.includes(x)) || 'en', t = T[lang];
 const eur = (v) => '€' + v.toFixed(2).replace('.', lang === 'en' ? '.' : ','), num = (v) => Math.round(v).toLocaleString(lang).replace(/\s/g, '\u00a0');
 const say = (s) => { $('#live').textContent = s; };
 const paint = (e, c) => { e.style.setProperty('--c', c[0]); e.style.setProperty('--d', c[1]); };
@@ -70,7 +72,7 @@ const ids = () => RING[cat], step = () => 360 / tiles.length;
 function drawRing() {
   $$('.tile').forEach((e) => e.remove()); tiles = ids().map((id, i) => {
     const u = defUnit(id), f = info(lang, id, u, 1), b = el('button', 'tile' + (f.n.replace(/\u00ad/g, '').length > 11 ? ' long' : '')), sp = el('span', 'spin'), kc = info(lang, id, 'г', 100).k;
-    sp.style.backgroundImage = `url(img/spin/${id}.webp)`; paint(b, f.c); b.append(sp, el('b', '', f.n), el('i', '', '≈ ' + eur(f.e)), el('small', '', f.l + ', ' + Math.round(kc) + ' ' + t.kcal + '/100 ' + (lang === 'ru' ? 'г' : 'g')));
+    sp.style.backgroundImage = `url(/img/spin/${id}.webp)`; paint(b, f.c); b.append(sp, el('b', '', f.n), el('i', '', '≈ ' + eur(f.e)), el('small', '', f.l + ', ' + Math.round(kc) + ' ' + t.kcal + '/100 ' + (lang === 'ru' ? 'г' : 'g')));
     b.onclick = (e) => { if (drag?.moved) return; e.stopPropagation(); goal = near(-i * step()); fly(id, sp, () => add(id, u, 1)); b.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.16)' }, { transform: 'none' }], 260); };
     b.onfocus = () => { if (b.matches(':focus-visible')) goal = near(-i * step()); };
     ring.append(b); return { b, sp };
@@ -135,10 +137,10 @@ function famAdd(id) { if (fam.some((i) => i.id === id)) return; fam.push({ id })
 const LOOKS = { classic: ['#D9E3D6', '#18261F', '#C8372A'], scales: ['#C6DDF0', '#10243A', '#C8301F'], shop: ['#0F4D46', '#FFFFFF', '#FFD65A'], air: ['#552464', '#FFF4EC', '#FFC145'], peach: ['#FFC796', '#43190A', '#C4451A'], garden: ['#FFEFAE', '#143420', '#267A3C'] }; let look = 'scales';
 function drawLooks() {
   $('#names').replaceChildren(...Object.keys(LOOKS).map((k) => { const b = el('button', '', el('span', '', t.L[k]), el('small', '', k === 'classic' || k === 'scales' ? t.free : 'Pro')); b.type = 'button'; b.setAttribute('aria-pressed', k === look); b.onclick = (e) => setLook(k, e); return b; }));
-  $('#lookA').src = `img/looks/${look}-${lang}.webp`; $('#lookA').alt = 'NomList: ' + t.L[look];
+  $('#lookA').src = `/img/looks/${look}-${lang}.webp`; $('#lookA').alt = 'NomList: ' + t.L[look];
 }
 async function setLook(k, e) {
-  if (k === look) return; const old = look; look = k; const s = $('#looks'), w = $('.wipe', s), [bg, fg, ac] = LOOKS[k], src = `img/looks/${k}-${lang}.webp`; $$('#names button').forEach((b, i) => b.setAttribute('aria-pressed', Object.keys(LOOKS)[i] === k));
+  if (k === look) return; const old = look; look = k; const s = $('#looks'), w = $('.wipe', s), [bg, fg, ac] = LOOKS[k], src = `/img/looks/${k}-${lang}.webp`; $$('#names button').forEach((b, i) => b.setAttribute('aria-pressed', Object.keys(LOOKS)[i] === k));
   const im = new Image(); im.src = src; await im.decode().catch(() => {}); if (look !== k) return;
   s.style.setProperty('--fg', fg); s.style.setProperty('--ac', ac); const done = () => { $('#lookA').src = src; $('#lookA').alt = 'NomList: ' + t.L[k]; };
   if (calm) { s.style.setProperty('--bg', bg); return done(); }
@@ -290,7 +292,7 @@ function frame(now) {
 
 /* ---------- заставка ---------- */
 $$('.hero h1 span').forEach((s, i) => s.style.setProperty('--i', i));
-const hero = $('.hero'), ready = () => hero.classList.add('ready'), snd = (f, v = 1) => { const a = new Audio('sound/' + f); a.volume = v; return a; };
+const hero = $('.hero'), ready = () => hero.classList.add('ready'), snd = (f, v = 1) => { const a = new Audio('/sound/' + f); a.volume = v; return a; };
 const slow = setTimeout(ready, 6500); // если сцена не успела, текст всё равно появится
 const noScene = () => { clearTimeout(slow); $('#scene').hidden = true; $('#still').hidden = false; $('#sound').hidden = $('#bite').hidden = true; ready(); };
 async function intro() {
@@ -306,6 +308,6 @@ async function intro() {
   if (calm) $('#sound').hidden = true;
   $('#sound').onclick = async () => { const a = snd('crunch.mp3'); hero.classList.remove('ready'); try { await a.play(); S.play(() => (a.ended ? 9 : a.currentTime)); } catch { S.play(); } };
 }
-$('#lang').onchange = (e) => { mem.set('lang', e.target.value); setLang(e.target.value); };
+$('#lang').onchange = (e) => { const l = e.target.value; mem.set('lang', l); history.replaceState(null, '', '/' + l + '/' + location.hash); setLang(l); };
 setSize(mem.get('size') ?? 1); setLang(lang); requestAnimationFrame(frame); intro();
-const qs = document.createElement('script'); qs.src = 'data/qrcode.js'; qs.onload = () => totals(); document.head.append(qs);
+const qs = document.createElement('script'); qs.src = '/data/qrcode.js'; qs.onload = () => totals(); document.head.append(qs);
