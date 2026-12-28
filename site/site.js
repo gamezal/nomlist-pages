@@ -12,8 +12,8 @@ const sheet = new Image(); sheet.src = 'img/products.webp'; const sheetOk = shee
 const pic = (id) => { const c = el('canvas', 'pic'), n = PICS.indexOf(id); c.width = c.height = 144; c.setAttribute('aria-hidden', 'true'); const d = () => c.getContext('2d').drawImage(sheet, n % 20 * 144, Math.floor(n / 20) * 144, 144, 144, 0, 0, 144, 144); if (sheet.complete && sheet.naturalWidth) d(); else sheetOk.then(d).catch(() => {}); return c; };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('nomlist.site.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('nomlist.site.' + k, JSON.stringify(v)); } catch { /* без памяти тоже работает */ } } };
 
-/* true показывает метку «скоро» у сохранённых меню. Когда версия 1.4.1 выйдет в App Store, поставить false */
-const NEXT = true;
+/* true показывает метку «скоро» у сохранённых меню. 1.4.1 вышла 28.12.2026, метка снята */
+const NEXT = false;
 /* язык: из ссылки (?l=de), выбранный раньше, язык браузера, иначе английский */
 let lang = [new URLSearchParams(location.search).get('l'), mem.get('lang'), ...(navigator.languages || []).map((x) => x.slice(0, 2).toLowerCase())].find((x) => LANGS.includes(x)) || 'en', t = T[lang];
 const eur = (v) => '€' + v.toFixed(2).replace('.', lang === 'en' ? '.' : ','), num = (v) => Math.round(v).toLocaleString(lang).replace(/\s/g, '\u00a0');
