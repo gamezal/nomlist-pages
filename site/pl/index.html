@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>NomList: lista zakupów, która zna sumę</title>
+<meta name="claude:search" content="Landing page of the NomList shopping list app. Opens with a live 3D intro of a paper sheet, a pen and a carrot you can bite; visitors spin a product carousel, build a real list with prices, try voice parsing, a shared list, six looks and recipes, and take the list to the app with a QR code.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lista zakupów z cenami i kaloriami. Głosem, obrazkami albo wspólna dla rodziny. Bez reklam i bez konta.">
+<link rel="canonical" href="https://nomlist.app/pl/">
+<!-- langs -->
+<link rel="alternate" hreflang="x-default" href="https://nomlist.app/">
+<link rel="alternate" hreflang="de" href="https://nomlist.app/de/">
+<link rel="alternate" hreflang="en" href="https://nomlist.app/en/">
+<link rel="alternate" hreflang="fr" href="https://nomlist.app/fr/">
+<link rel="alternate" hreflang="es" href="https://nomlist.app/es/">
+<link rel="alternate" hreflang="pt" href="https://nomlist.app/pt/">
+<link rel="alternate" hreflang="it" href="https://nomlist.app/it/">
+<link rel="alternate" hreflang="pl" href="https://nomlist.app/pl/">
+<link rel="alternate" hreflang="ro" href="https://nomlist.app/ro/">
+<link rel="alternate" hreflang="ru" href="https://nomlist.app/ru/">
+<!-- /langs -->
+<meta name="apple-itunes-app" content="app-id=6848204865">
+<meta property="og:type" content="website"><meta property="og:url" content="https://nomlist.app/pl/"><meta property="og:title" content="NomList: lista zakupów, która zna sumę"><meta property="og:description" content="Lista zakupów z cenami i kaloriami. Głosem, obrazkami albo wspólna dla rodziny. Bez reklam i bez konta."><meta property="og:image" content="https://nomlist.app/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#E8EEE6">
+<link rel="icon" href="/img/icon.png">
+<link rel="preload" href="/fonts/Unbounded_700Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header id="nav">
+  <a class="logo" href="#top"><img src="/img/icon.png" alt="" width="44" height="44">NomList</a>
+  <select id="lang" data-aria="lang"></select>
+  <a class="btn small" data-app data-t="getShort">Pobierz</a>
+</header>
+
+<main>
+<section id="top" class="hero">
+  <h1 aria-label="NomList"><span aria-hidden="true">N</span><span aria-hidden="true">o</span><span aria-hidden="true">m</span><span aria-hidden="true">L</span><span aria-hidden="true">i</span><span aria-hidden="true">s</span><span aria-hidden="true">t</span></h1>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <img id="still" src="/img/hero.webp" alt="" hidden>
+  <div class="intro">
+    <p class="tag" data-t="tag">Lista zakupów, która zna sumę jeszcze przed kasą.</p>
+    <p class="go"><a class="btn" data-app data-t="get">Pobierz z App Store</a><button class="btn line" id="sound" data-t="sound">Odtwórz intro z dźwiękiem</button></p>
+    <p class="note" data-t="android">Na iPhone’a. Wersja na Androida jest w drodze.</p>
+    <button id="bite" data-t="bite">Marchewkę można ugryźć</button>
+  </div>
+</section>
+
+<section id="shop" class="shop">
+  <div class="left">
+    <h2 data-t="shopH">Weź z półki to, czego potrzebujesz</h2>
+    <p class="lead" data-t="shopP">Obracaj karuzelę i dotknij produktu. Poleci na kartkę, a suma policzy się sama. W aplikacji jest tak samo, tylko produktów jest 260.</p>
+    <div class="chips" id="cats"></div>
+    <div class="ring" id="ring" tabindex="-1"><div class="plate"></div></div>
+    <div class="turn"><button id="prev" class="round" data-aria="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" class="round" data-aria="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="paperwrap"><div class="paper" id="sheet" data-size="1">
+    <div class="top"><h3 data-t="buy">Do kupienia</h3><div class="sizes" role="group" data-aria="size"><button data-s="0" data-aria="small"></button><button data-s="1" data-aria="mid"></button><button data-s="2" data-aria="big"></button></div></div>
+    <p class="meta" id="meta"></p>
+    <ul id="rows"></ul>
+    <p class="empty" data-t="empty">Na razie pusto. Weź coś z półki.</p>
+    <p class="sum"><span data-t="left">Zostało do kupienia</span><b id="sum"></b><small id="sumk"></small></p>
+    <p class="meta fine" data-t="approx">Ceny są przybliżone, to średnie ze sklepów.</p>
+  </div></div>
+</section>
+
+<section id="voice" class="voice">
+  <div class="track"><div class="pin">
+    <h2 data-t="voiceH">Powiedz to po prostu</h2>
+    <p class="phrase" id="phrase"></p>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="heard" id="heard"></div>
+    <div class="under"><p data-t="voiceP">NomList sam zrozumie, co kupić i ile.</p><button class="btn lemon" id="voiceAll" data-t="all">Wszystko na kartkę</button></div>
+  </div></div>
+  <form class="try" id="try">
+    <div><h3 data-t="tryH">Sprawdź na własnym zdaniu</h3><p data-t="tryP">Działa tu ten sam kod co w aplikacji.</p></div>
+    <div class="field"><input id="say" type="text" autocomplete="off" maxlength="160" data-aria="tryH"><button class="btn lemon" data-t="tryB">Odczytaj</button></div>
+    <div class="got" id="got" aria-live="polite"></div>
+  </form>
+</section>
+
+<section id="family" class="family">
+  <div class="head"><h2 data-t="famH">W domu przypomnieli sobie o bananach. W sklepie już je widać.</h2><p class="lead" data-t="famP">Wyślij link albo kod QR i lista będzie wspólna. Bezpłatnie i bez konta.</p></div>
+  <div class="pair">
+    <div class="phone" id="ph0"><h3 data-t="home">W domu</h3><ul></ul><p class="hint" data-t="famAdd">Dotknij, aby dodać</p><div class="adds"></div></div>
+    <div class="wire"><p data-t="wire">Tak listę widzi nasz serwer</p><code id="cipher"></code><p class="small" data-t="wireP">Lista jest szyfrowana w telefonie. Odczytają ją tylko zaproszone osoby.</p></div>
+    <div class="phone" id="ph1"><h3 data-t="store">W sklepie</h3><ul></ul></div>
+  </div>
+</section>
+
+<section id="looks" class="looks">
+  <div class="wipe"></div>
+  <div class="in">
+    <div class="txt"><h2 data-t="looksH">Sześć wyglądów, jedno dotknięcie</h2><p class="lead" data-t="looksP">Dotknij nazwy. Każdy wygląd można obejrzeć przed zakupem.</p></div>
+    <div class="device"><div class="flip" id="flip"><img id="lookA" alt="" width="645" height="1398"></div></div>
+    <div class="names" id="names"></div>
+  </div>
+</section>
+
+<section id="recipes" class="recipes">
+  <div class="head"><h2 data-t="recH">Przepis zamienia się w zakupy</h2><p class="lead" data-t="recP">Wybierz danie. Wszystkie produkty dla dwóch osób trafią na kartkę jednym przyciskiem.</p></div>
+  <div class="chips" id="dishes"></div>
+  <div class="table" id="table"><div class="dish"><b id="dEur"></b><span id="dPer"></span><span id="dInf"></span></div></div>
+  <p class="ings" id="ings"></p>
+  <p class="mid"><button class="btn" id="recAll" data-t="recB">Dodaj na kartkę</button></p>
+  <details class="how"><summary data-t="how">Jak przygotować</summary><ol id="steps"></ol></details>
+</section>
+
+<section id="week" class="week">
+  <div class="head"><p class="pro">NomList Pro</p><h2 data-t="weekH">Menu na tydzień liczy dla wszystkich</h2><p class="lead" data-t="weekP">NomList dobierze dania na siedem dni. Posadź przy stole więcej osób, a gramy, cena i zakupy od razu się przeliczą.</p></div>
+  <div class="plan">
+    <div class="sit">
+      <div class="board" id="board"><div class="mid2"><b id="wEur"></b><span data-t="weekSum">Zakupy na tydzień</span></div></div>
+      <div class="ppl"><button class="round" id="less" data-aria="fewer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><b id="wN" aria-live="polite"></b><button class="round" id="plus" data-aria="more1"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+    </div>
+    <div><ol class="days" id="days"></ol>
+      <div class="need"><h3 id="wDish"></h3><p id="wIng"></p></div>
+      <p class="put"><button class="btn" id="weekAll" data-t="weekB">Wszystko na kartkę</button><span id="weekOn" data-t="weekOn" hidden>Wszystko jest na kartce. Zmień dania lub liczbę osób, a kartka się dopasuje.</span></p></div>
+  </div>
+  <div class="keep"><h3 data-t="saveH">Udany tydzień może wrócić</h3><p data-t="saveP">Zapisz menu, a wróci na te same dni, dla dowolnej liczby osób. Minione tygodnie też zostają.</p><p class="soon" data-next hidden data-t="soon">Wkrótce, w wersji 1.4.1</p></div>
+</section>
+
+<section id="kitchen" class="kitchen">
+  <div class="head"><h2 data-t="kitH">Co jest pod pokrywą?</h2><p class="lead" data-t="kitP">Tu urośnie kuchnia NomList: przepisy z prawdziwymi zdjęciami, ceną i kaloriami na porcję. Sześć dań już stoi na stole. Podnieś którąś pokrywę.</p></div>
+  <ul class="covers" id="covers"></ul>
+  <div class="pot" id="pot"><p data-t="kitMore">Reszta jeszcze się gotuje</p></div>
+</section>
+
+<section id="dear" class="dear">
+  <div class="till"><div class="bill" id="slip"></div><i class="beam" id="beam" aria-hidden="true"></i></div>
+  <div><p class="pro">NomList Pro</p><h2 data-t="prH">Paragon pokaże, co podrożało</h2><p class="lead" data-t="prP">Zrób zdjęcie paragonu. NomList odczyta go w telefonie i porówna ceny z poprzednimi zakupami.</p><ul class="ups" id="ups"></ul></div>
+</section>
+
+<section id="price" class="price">
+  <div class="txt"><h2 data-t="payH">Ile kosztuje NomList</h2><p class="lead" data-t="payP">Sama lista jest bezpłatna i taka zostanie. NomList Pro kupujesz raz, bez subskrypcji.</p><p><a class="btn" data-app data-t="get">Pobierz z App Store</a></p></div>
+  <div class="printer"><div class="slot"></div><div class="feed"><div class="bill" id="bill"></div></div></div>
+</section>
+
+<section id="faq" class="faq"><h2 data-t="faqH">Pytania</h2><div id="qs"><details><summary>Dlaczego przy cenach jest znak ≈?</summary><p>To średnie ceny z otwartych danych. W Twoim sklepie mogą być inne. Cenę możesz poprawić po swojemu.</p></details><details><summary>Czy jest wersja na Androida?</summary><p>Tak, jest już w zamkniętych testach w Google Play.</p></details><details><summary>Gdzie są moje listy?</summary><p>W Twoim telefonie. Przez serwer przechodzi tylko wspólna lista, i to zaszyfrowana.</p></details><details><summary>W jakich językach działa aplikacja?</summary><p>W dziewięciu: polskim, angielskim, niemieckim, francuskim, hiszpańskim, portugalskim, włoskim, rumuńskim i rosyjskim.</p></details><details><summary>Słabo widzę drobny tekst. Czy to dla mnie?</summary><p>Tak, wszystko jest celowo duże. Kartka ma trzy wielkości liter do wyboru.</p></details><details><summary>Jak przejść na nowego iPhone’a?</summary><p>Zapisz jeden plik kopii i otwórz go na nowym telefonie.</p></details><details><summary>Czy NomList działa bez internetu?</summary><p>Tak, lista jest zawsze pod ręką. Na wspólnej liście zmiany dotrą do innych, gdy wrócisz do sieci.</p></details></div></section>
+
+<section id="end" class="end">
+  <div class="txt"><h2 data-t="endH">Teraz już tylko do sklepu</h2><p class="lead" id="endP"></p>
+    <p class="go"><a class="btn white" id="openList" data-t="open">Otwórz moją kartkę w NomList</a><a class="btn white line" data-app data-t="getFree">Pobierz bezpłatnie z App Store</a></p></div>
+  <div class="ticket" id="ticket"><h3 id="endT"></h3><ul id="endRows"></ul><p class="more" id="endMore"></p><div class="scan"><div class="qr" id="qr" role="img" data-aria="qr"></div><p id="endCap"></p></div></div>
+</section>
+</main>
+
+<footer><span>NomList</span><a href="https://gamezal.github.io/nomlist-pages/" data-t="support">Pomoc</a><a href="https://gamezal.github.io/nomlist-pages/privacy.html" data-t="privacy">Prywatność</a><a href="/impressum.html">Impressum</a><a href="mailto:nomlist.support@gmail.com">nomlist.support@gmail.com</a></footer>
+<a id="mini" href="#end" hidden><span data-t="my">Moja kartka</span><b></b></a>
+<dialog id="card"><button class="x" id="cardX" data-aria="close"></button><h3 id="cardT"></h3><p id="cardI"></p><h4 data-t="two">Dla dwóch osób</h4><ul id="cardL"></ul><h4 data-t="how">Jak przygotować</h4><ol id="cardS"></ol><button class="btn" id="cardB" data-t="recB">Dodaj na kartkę</button></dialog>
+<p id="live" class="sr" aria-live="polite"></p>
+<script type="module" src="/site.js"></script>
+</body>
+</html>
